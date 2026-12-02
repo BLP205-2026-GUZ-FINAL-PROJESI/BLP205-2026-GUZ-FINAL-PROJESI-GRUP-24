@@ -1,0 +1,252 @@
+// ============================================================================
+// MODUL 2: DINAMIK YIGIN (STACK) VE KUYRUK (QUEUE) VERI YAPILARI
+// Sorumlu: Sami Deniz Tunali (202507012028)
+// ============================================================================
+
+// --- 1. DINAMIK YIGIN (STACK - LIFO: Son Giren Ilk Cikar) ---
+// Kutuphane otomasyonunda yapilan islemleri kaydeder ve geri alma (Undo) saglar.
+
+struct IslemDugumu {
+    string islemAciklamasi;
+    IslemDugumu* next;
+
+    IslemDugumu(const string& aciklama) : islemAciklamasi(aciklama), next(nullptr) {}
+};
+
+class IslemYigini {
+private:
+    IslemDugumu* topNode;
+    int elemanSayisi;
+
+public:
+    IslemYigini() : topNode(nullptr), elemanSayisi(0) {}
+
+    // Yikici (Destructor): Program kapanirken tum dugumleri bellekten temizler
+    ~IslemYigini() {
+        while (!bosMu()) {
+            IslemDugumu* silinecek = topNode;
+            topNode = topNode->next;
+            delete silinecek;
+        }
+    }
+
+    bool bosMu() const {
+        return topNode == nullptr;
+    }
+
+    int boyut() const {
+        return elemanSayisi;
+    }
+
+    // Yiginin en ustune yeni islem ekler - O(1)
+    void push(const string& aciklama) {
+        IslemDugumu* yeniDugum = new IslemDugumu(aciklama);
+        yeniDugum->next = topNode;
+        topNode = yeniDugum;
+        elemanSayisi++;
+    }
+
+    // Yiginin en ustundeki islemi cikarir (Geri Al / Undo) - O(1)
+    bool pop(string& cikarilanIslem) {
+        if (bosMu()) {
+            return false;
+        }
+        IslemDugumu* silinecek = topNode;
+        cikarilanIslem = silinecek->islemAciklamasi;
+        topNode = topNode->next;
+        delete silinecek;
+        elemanSayisi--;
+        return true;
+    }
+
+    // En ustteki islemi silmeden gosterir - O(1)
+    bool peek(string& ustIslem) const {
+        if (bosMu()) {
+            return false;
+        }
+        ustIslem = topNode->islemAciklamasi;
+        return true;
+    }
+
+    // Tum islem gecmisini en yeniden en eskiye listeler - O(n)
+    void listele() const {
+        if (bosMu()) {
+            cout << "[BILGI] Islem gecmisi yigini su an bos.\n";
+            return;
+        }
+        cout << "\n--- ISLEM GECMISI YIGINI (En Guncel -> En Eski) ---\n";
+        IslemDugumu* temp = topNode;
+        int sira = 1;
+        while (temp != nullptr) {
+            cout << sira++ << ". " << temp->islemAciklamasi << "\n";
+            temp = temp->next;
+        }
+        cout << "Toplam Kayitli Islem: " << elemanSayisi << "\n";
+    }
+};
+
+// --- 2. DINAMIK KUYRUK (QUEUE - FIFO: Ilk Giren Ilk Cikar) ---
+// Odunc kitap almak icin bekleyen ogrencileri sira adaletine gore yonetir.
+
+struct OgrenciKuyrukDugumu {
+    int ogrenciNo;
+    string ogrenciAdSoyad;
+    int istenenKitapID;
+    OgrenciKuyrukDugumu* next;
+
+    OgrenciKuyrukDugumu(int no, const string& ad, int kitapID)
+        : ogrenciNo(no), ogrenciAdSoyad(ad), istenenKitapID(kitapID), next(nullptr) {}
+};
+
+class OduncKuyrugu {
+private:
+    OgrenciKuyrukDugumu* frontNode; // Kuyrugun basi (ilk hizmet alacak ogrenci)
+    OgrenciKuyrukDugumu* rearNode;  // Kuyrugun sonu (yeni eklenecek ogrenci)
+    int kuyrukBoyutu;
+
+public:
+    OduncKuyrugu() : frontNode(nullptr), rearNode(nullptr), kuyrukBoyutu(0) {}
+
+    // Yikici (Destructor): Bellek sizintisini onler
+    ~OduncKuyrugu() {
+        while (!bosMu()) {
+            OgrenciKuyrukDugumu* silinecek = frontNode;
+            frontNode = frontNode->next;
+            delete silinecek;
+        }
+        rearNode = nullptr;
+    }
+
+    bool bosMu() const {
+        return frontNode == nullptr;
+    }
+
+    int boyut() const {
+        return kuyrukBoyutu;
+    }
+
+    // Kuyrugun sonuna yeni ogrenci talebi ekler - O(1)
+    void enqueue(int ogrenciNo, const string& ogrenciAd, int kitapID) {
+        OgrenciKuyrukDugumu* yeniDugum = new OgrenciKuyrukDugumu(ogrenciNo, ogrenciAd, kitapID);
+        if (bosMu()) {
+            frontNode = rearNode = yeniDugum;
+        } else {
+            rearNode->next = yeniDugum;
+            rearNode = yeniDugum;
+        }
+        kuyrukBoyutu++;
+    }
+
+    // Kuyrugun basindaki ogrenciye hizmet verip siradan cikarir - O(1)
+    bool dequeue(int& ogrenciNo, string& ogrenciAd, int& kitapID) {
+        if (bosMu()) {
+            return false;
+        }
+        OgrenciKuyrukDugumu* silinecek = frontNode;
+        ogrenciNo = silinecek->ogrenciNo;
+        ogrenciAd = silinecek->ogrenciAdSoyad;
+        kitapID = silinecek->istenenKitapID;
+
+        frontNode = frontNode->next;
+        if (frontNode == nullptr) {
+            rearNode = nullptr; // Kuyruk tamamen bosaldiysa rear da sifirlanir
+        }
+        delete silinecek;
+        kuyrukBoyutu--;
+        return true;
+    }
+
+    // Bekleyen tum ogrencileri bastan sona listeler - O(n)
+    void listele() const {
+        if (bosMu()) {
+            cout << "[BILGI] Odunc alma kuyrugunda bekleyen ogrenci yok.\n";
+            return;
+        }
+        cout << "\n--- ODUNC ALMA KUYRUGU (Ilk Giren -> Son Giren) ---\n";
+        OgrenciKuyrukDugumu* temp = frontNode;
+        int sira = 1;
+        while (temp != nullptr) {
+            cout << sira++ << ". Ogrenci No: " << temp->ogrenciNo
+                 << " | Ad Soyad: " << temp->ogrenciAdSoyad
+                 << " | Talep Edilen Kitap ID: " << temp->istenenKitapID << "\n";
+            temp = temp->next;
+        }
+        cout << "Kuyrukta Bekleyen Toplam Ogrenci: " << kuyrukBoyutu << "\n";
+    }
+};
+
+// --- 3. MODUL 2 KULLANICI MENUSU ---
+void modul2Menu(IslemYigini& yigin, OduncKuyrugu& kuyruk) {
+    int secim;
+    do {
+        cout << "\n============================================\n";
+        cout << " MODUL 2: YIGIN (STACK) VE KUYRUK (QUEUE)\n";
+        cout << "============================================\n";
+        cout << "[1] Odunc Kuyruguna Ogrenci Ekle (Enqueue)\n";
+        cout << "[2] Siradaki Ogrenciye Kitap Ver (Dequeue)\n";
+        cout << "[3] Bekleyen Odunc Kuyrugunu Listele\n";
+        cout << "[4] Son Yapilan Islemi Gor (Stack Peek)\n";
+        cout << "[5] Son Islemi Geri Al / Cikar (Stack Pop)\n";
+        cout << "[6] Tum Islem Gecmisini Listele\n";
+        cout << "[0] Ana Menuye Don\n";
+        cout << "Seciminiz: ";
+
+        if (!(cin >> secim)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "[HATA] Gecersiz giris! Lutfen bir sayi giriniz.\n";
+            continue;
+        }
+        cin.ignore(10000, '\n');
+
+        if (secim == 1) {
+            int ogrNo, kitapID;
+            string adSoyad;
+            cout << "Ogrenci Numarasi: ";
+            cin >> ogrNo;
+            cin.ignore(10000, '\n');
+            cout << "Ogrenci Ad Soyad: ";
+            getline(cin, adSoyad);
+            cout << "Istenen Kitap ID: ";
+            cin >> kitapID;
+            cin.ignore(10000, '\n');
+
+            kuyruk.enqueue(ogrNo, adSoyad, kitapID);
+            yigin.push("Kuyruga Eklendi -> OgrNo: " + to_string(ogrNo) + " (" + adSoyad + ")");
+            cout << "[BASARILI] Ogrenci odunc sirasina eklendi.\n";
+
+        } else if (secim == 2) {
+            int ogrNo, kitapID;
+            string adSoyad;
+            if (kuyruk.dequeue(ogrNo, adSoyad, kitapID)) {
+                cout << "[TESLIM EDILDI] Ogrenci: " << adSoyad
+                     << " (" << ogrNo << ") - Kitap ID: " << kitapID << "\n";
+                yigin.push("Kitap Teslim Edildi -> OgrNo: " + to_string(ogrNo) + " | Kitap ID: " + to_string(kitapID));
+            } else {
+                cout << "[BILGI] Kuyruk bos, islem yapilacak ogrenci yok.\n";
+            }
+
+        } else if (secim == 3) {
+            kuyruk.listele();
+
+        } else if (secim == 4) {
+            string ustIslem;
+            if (yigin.peek(ustIslem)) {
+                cout << "[SON ISLEM (PEEK)] " << ustIslem << "\n";
+            } else {
+                cout << "[BILGI] Islem gecmisi yigini bos.\n";
+            }
+
+        } else if (secim == 5) {
+            string cikarilan;
+            if (yigin.pop(cikarilan)) {
+                cout << "[GERI ALINDI (POP)] Cikarilan Kayit: " << cikarilan << "\n";
+            } else {
+                cout << "[BILGI] Geri alinacak islem bulunamadi, yigin bos.\n";
+            }
+
+        } else if (secim == 6) {
+            yigin.listele();
+        }
+    } while (secim != 0);
+}
