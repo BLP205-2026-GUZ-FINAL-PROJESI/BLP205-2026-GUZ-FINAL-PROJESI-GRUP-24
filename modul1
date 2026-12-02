@@ -1,0 +1,426 @@
+// ============================================================================
+// MODUL 1: BAGLI LISTELER VE DOSYA ISLEMLERI (1. OGRENCI)
+// Sunum Notu: Kitap katalogu hem ileri (next) hem geri (prev) gezinebilmek icin
+// Cift Yonlu Dogrusal Bagli Liste olarak tasarlanmistir. Duyurular ise
+// baslangic dugumune donen Tek Yonlu Dairesel Bagli Liste yapisindadir.
+// ============================================================================
+struct Kitap {
+    int id;
+    string ad;
+    string yazar;
+    int sayfaSayisi;
+};
+
+struct KitapDugumu {
+    Kitap veri;
+    KitapDugumu* prev;
+    KitapDugumu* next;
+};
+
+class KitapKatalogu {
+private:
+    KitapDugumu* head;
+    KitapDugumu* tail;
+    int elemanSayisi;
+
+public:
+    KitapKatalogu() : head(nullptr), tail(nullptr), elemanSayisi(0) {}
+
+    ~KitapKatalogu() {
+        temizle();
+    }
+
+    int boyut() const {
+        return elemanSayisi;
+    }
+
+    bool idVarMi(int id) const {
+        KitapDugumu* curr = head;
+        while (curr != nullptr) {
+            if (curr->veri.id == id) return true;
+            curr = curr->next;
+        }
+        return false;
+    }
+
+    // Basa Ekleme: Yeni dugumu head oncesine baglar - Karmasiklik: O(1)
+    bool basaEkle(const Kitap& k) {
+        if (idVarMi(k.id)) return false;
+        KitapDugumu* yeni = new KitapDugumu{k, nullptr, head};
+        if (head == nullptr) {
+            head = tail = yeni;
+        } else {
+            head->prev = yeni;
+            head = yeni;
+        }
+        elemanSayisi++;
+        return true;
+    }
+
+    // Sona Ekleme: tail isaretcisi sayesinde listeyi gezmeden sona ekler - Karmasiklik: O(1)
+    bool sonaEkle(const Kitap& k) {
+        if (idVarMi(k.id)) return false;
+        KitapDugumu* yeni = new KitapDugumu{k, tail, nullptr};
+        if (tail == nullptr) {
+            head = tail = yeni;
+        } else {
+            tail->next = yeni;
+            tail = yeni;
+        }
+        elemanSayisi++;
+        return true;
+    }
+
+    // Araya Ekleme: Hedef ID'li dugumu bulup hemen oncesine ekler - O(n)
+    bool arayaEkleOncesine(int hedefId, const Kitap& k, string& hataMesaji) {
+        if (idVarMi(k.id)) {
+            hataMesaji = "Bu ID zaten katalogda mevcut!";
+            return false;
+        }
+        KitapDugumu* hedef = head;
+        while (hedef != nullptr && hedef->veri.id != hedefId) {
+            hedef = hedef->next;
+        }
+        if (hedef == nullptr) {
+            hataMesaji = "Hedef kitap ID bulunamadi!";
+            return false;
+        }
+        if (hedef == head) {
+            return basaEkle(k);
+        }
+        KitapDugumu* yeni = new KitapDugumu{k, hedef->prev, hedef};
+        hedef->prev->next = yeni;
+        hedef->prev = yeni;
+        elemanSayisi++;
+        return true;
+    }
+
+    // ID ile Silme: Ilk, orta veya son dugum durumlarini kontrol edip delete yapar - O(n)
+    bool idIleSil(int id, Kitap& silinenVeri) {
+        KitapDugumu* curr = head;
+        while (curr != nullptr && curr->veri.id != id) {
+            curr = curr->next;
+        }
+        if (curr == nullptr) return false;
+
+        silinenVeri = curr->veri;
+        if (curr->prev != nullptr) {
+            curr->prev->next = curr->next;
+        } else {
+            head = curr->next;
+        }
+
+        if (curr->next != nullptr) {
+            curr->next->prev = curr->prev;
+        } else {
+            tail = curr->prev;
+        }
+
+        delete curr;
+        elemanSayisi--;
+        return true;
+    }
+
+    // Ileri Gezinme: head'den baslayip next baglantilariyla sona ilerler - O(n)
+    void ileriListele() const {
+        if (head == nullptr) {
+            cout << "[BILGI] Kitap katalogu su an bos.\n";
+            return;
+        }
+        cout << "\n============================================================\n";
+        cout << "KITAP KATALOGU - BASTAN SONA (NEXT) | Toplam: " << elemanSayisi << " Kitap\n";
+        cout << "============================================================\n";
+        KitapDugumu* curr = head;
+        int sira = 1;
+        while (curr != nullptr) {
+            cout << sira++ << ") [ID: " << curr->veri.id << "] "
+                 << "Kitap Adi: " << curr->veri.ad
+                 << " | Yazar: " << curr->veri.yazar
+                 << " | Sayfa: " << curr->veri.sayfaSayisi << "\n";
+            curr = curr->next;
+        }
+        cout << "============================================================\n";
+    }
+
+    // Geri Gezinme: tail'den baslayip prev baglantilariyla basa ilerler - O(n)
+    void geriListele() const {
+        if (tail == nullptr) {
+            cout << "[BILGI] Kitap katalogu su an bos.\n";
+            return;
+        }
+        cout << "\n============================================================\n";
+        cout << "KITAP KATALOGU - SONDAN BASA (PREV) | Toplam: " << elemanSayisi << " Kitap\n";
+        cout << "============================================================\n";
+        KitapDugumu* curr = tail;
+        int sira = 1;
+        while (curr != nullptr) {
+            cout << sira++ << ") [ID: " << curr->veri.id << "] "
+                 << "Kitap Adi: " << curr->veri.ad
+                 << " | Yazar: " << curr->veri.yazar
+                 << " | Sayfa: " << curr->veri.sayfaSayisi << "\n";
+            curr = curr->prev;
+        }
+        cout << "============================================================\n";
+    }
+
+    // Katalog Istatistikleri: Tek geciste toplam, ortalama, min, max ve esik analizi yapar - O(n)
+    void analizYap(int sayfaEsigi) const {
+        if (head == nullptr) {
+            cout << "[BILGI] Analiz icin katalogda kayitli kitap bulunmuyor.\n";
+            return;
+        }
+        long long toplamSayfa = 0;
+        KitapDugumu* minKitap = head;
+        KitapDugumu* maxKitap = head;
+        KitapDugumu* curr = head;
+
+        while (curr != nullptr) {
+            toplamSayfa += curr->veri.sayfaSayisi;
+            if (curr->veri.sayfaSayisi < minKitap->veri.sayfaSayisi) minKitap = curr;
+            if (curr->veri.sayfaSayisi > maxKitap->veri.sayfaSayisi) maxKitap = curr;
+            curr = curr->next;
+        }
+
+        double ortalama = static_cast<double>(toplamSayfa) / elemanSayisi;
+        cout << "\n--- KATALOG ISTATISTIK ANALIZI ---\n";
+        cout << "Toplam Kitap Sayisi   : " << elemanSayisi << "\n";
+        cout << "Toplam Sayfa Sayisi   : " << toplamSayfa << "\n";
+        cout << "Ortalama Sayfa Sayisi : " << fixed << setprecision(2) << ortalama << "\n";
+        cout << "En Az Sayfali Kitap   : " << minKitap->veri.ad << " (" << minKitap->veri.sayfaSayisi << " sayfa)\n";
+        cout << "En Cok Sayfali Kitap  : " << maxKitap->veri.ad << " (" << maxKitap->veri.sayfaSayisi << " sayfa)\n";
+
+        cout << "\n--- " << sayfaEsigi << " SAYFA ESIGINI ASAN KITAPLAR ---\n";
+        bool bulundu = false;
+        curr = head;
+        while (curr != nullptr) {
+            if (curr->veri.sayfaSayisi > sayfaEsigi) {
+                cout << "- [ID: " << curr->veri.id << "] " << curr->veri.ad
+                     << " (" << curr->veri.sayfaSayisi << " sayfa)\n";
+                bulundu = true;
+            }
+            curr = curr->next;
+        }
+        if (!bulundu) {
+            cout << "Belirtilen esigi asan kitap bulunamadi.\n";
+        }
+    }
+
+    // Dosya Islemleri: Alanlari '|' ayiraci ile metin dosyasina yazar ve geri okur.
+    void dosyayaYazVeOku(const string& dosyaAdi) const {
+        if (head == nullptr) {
+            cout << "[BILGI] Dosyaya yazilacak kitap kaydi bulunmuyor.\n";
+            return;
+        }
+        ofstream outFile(dosyaAdi);
+        if (!outFile.is_open()) {
+            cout << "[HATA] Dosya yazmak icin acilamadi: " << dosyaAdi << "\n";
+            return;
+        }
+        KitapDugumu* curr = head;
+        while (curr != nullptr) {
+            outFile << curr->veri.id << "|"
+                    << curr->veri.ad << "|"
+                    << curr->veri.yazar << "|"
+                    << curr->veri.sayfaSayisi << "\n";
+            curr = curr->next;
+        }
+        outFile.close();
+        cout << "[OK] Katalog '" << dosyaAdi << "' dosyasina basariyla yazildi.\n";
+
+        ifstream inFile(dosyaAdi);
+        if (!inFile.is_open()) {
+            cout << "[HATA] Dosya okumak icin acilamadi!\n";
+            return;
+        }
+        cout << "\n--- DOSYADAN OKUNAN KATALOG KAYITLARI ---\n";
+        string satir;
+        while (getline(inFile, satir)) {
+            if (satir.empty()) continue;
+            stringstream ss(satir);
+            string idStr, ad, yazar, sayfaStr;
+            getline(ss, idStr, '|');
+            getline(ss, ad, '|');
+            getline(ss, yazar, '|');
+            getline(ss, sayfaStr, '|');
+            cout << "ID: " << idStr << " | Kitap: " << ad
+                 << " | Yazar: " << yazar << " | Sayfa: " << sayfaStr << "\n";
+        }
+        inFile.close();
+    }
+
+    Kitap* diziyeAktar(int& n) const {
+        n = elemanSayisi;
+        if (n == 0) return nullptr;
+        Kitap* dizi = new Kitap[n];
+        KitapDugumu* curr = head;
+        int idx = 0;
+        while (curr != nullptr) {
+            dizi[idx++] = curr->veri;
+            curr = curr->next;
+        }
+        return dizi;
+    }
+
+    void temizle() {
+        while (head != nullptr) {
+            KitapDugumu* temp = head;
+            head = head->next;
+            delete temp;
+        }
+        tail = nullptr;
+        elemanSayisi = 0;
+    }
+};
+
+struct DuyuruDugumu {
+    string metin;
+    DuyuruDugumu* next;
+};
+
+class DuyuruPanosu {
+private:
+    DuyuruDugumu* head;
+
+public:
+    DuyuruPanosu() : head(nullptr) {}
+
+    ~DuyuruPanosu() {
+        temizle();
+    }
+
+    void duyuruEkle(const string& metin) {
+        DuyuruDugumu* yeni = new DuyuruDugumu{metin, nullptr};
+        if (head == nullptr) {
+            head = yeni;
+            yeni->next = head;
+        } else {
+            DuyuruDugumu* curr = head;
+            while (curr->next != head) {
+                curr = curr->next;
+            }
+            curr->next = yeni;
+            yeni->next = head;
+        }
+    }
+
+    void tamTurListele() const {
+        if (head == nullptr) {
+            cout << "[BILGI] Duyuru panosu su an bos.\n";
+            return;
+        }
+        cout << "\n--- DAIRESEL DUYURU PANOSU (TAM TUR) ---\n";
+        DuyuruDugumu* curr = head;
+        int no = 1;
+        do {
+            cout << "[Duyuru " << no++ << "] " << curr->metin << "\n";
+            curr = curr->next;
+        } while (curr != head);
+        cout << "(Baslangic dugumune geri donuldu)\n";
+    }
+
+    void temizle() {
+        if (head == nullptr) return;
+        DuyuruDugumu* curr = head->next;
+        while (curr != head) {
+            DuyuruDugumu* silinecek = curr;
+            curr = curr->next;
+            delete silinecek;
+        }
+        delete head;
+        head = nullptr;
+    }
+};
+
+// ============================================================================
+// MODUL 1 ALT MENUSU
+// ============================================================================
+void modul1Menu(KitapKatalogu& katalog, DuyuruPanosu& panosu, IslemYigini& yigin) {
+    int secim;
+    do {
+        cout << "\n[MODUL 1: BAGLI LISTELER & DOSYA ISLEMLERI]\n";
+        cout << "1. Kitap Basa Ekle (Cift Yonlu Bagli Liste)\n";
+        cout << "2. Kitap Sona Ekle (Cift Yonlu Bagli Liste)\n";
+        cout << "3. Kitap Araya Ekle (Hedef ID Oncesine)\n";
+        cout << "4. Kitap Sil (ID ile)\n";
+        cout << "5. Kitaplari Bastan Sona Listele (next ile Ileri)\n";
+        cout << "6. Kitaplari Sondan Basa Listele (prev ile Ters)\n";
+        cout << "7. Katalog Istatistik Analizi (Toplam, Ortalama, Min, Max, Filtre)\n";
+        cout << "8. Dairesel Bagli Liste Duyuru Panosunu Goruntule / Ekle\n";
+        cout << "9. Katalogu Dosyaya Yaz (ofstream) ve Dosyadan Oku (ifstream)\n";
+        cout << "0. Ana Menuye Don\n";
+        secim = tamSayiOku("Alt Seciminiz: ");
+
+        if (secim == 1 || secim == 2 || secim == 3) {
+            int hedefId = 0;
+            if (secim == 3) {
+                hedefId = tamSayiOku("Hangi kitap ID'sinin oncesine eklensin?: ");
+            }
+            Kitap k;
+            k.id = tamSayiOku("Kitap ID: ");
+            k.ad = metinOku("Kitap Adi (Turkce karakter kullanmayiniz): ");
+            k.yazar = metinOku("Yazar Adi (Turkce karakter kullanmayiniz): ");
+            k.sayfaSayisi = tamSayiOku("Sayfa Sayisi: ");
+            if (k.sayfaSayisi <= 0) {
+                cout << "[HATA] Sayfa sayisi 0'dan buyuk olmalidir!\n";
+                continue;
+            }
+            if (secim == 1) {
+                if (katalog.basaEkle(k)) {
+                    cout << "[+] Kitap basariyla basa eklendi: " << k.ad << "\n";
+                    yigin.push("Kitap basa eklendi: ID " + to_string(k.id) + " - " + k.ad);
+                } else {
+                    cout << "[HATA] Bu kitap ID zaten mevcut!\n";
+                }
+            } else if (secim == 2) {
+                if (katalog.sonaEkle(k)) {
+                    cout << "[+] Kitap basariyla sona eklendi: " << k.ad << "\n";
+                    yigin.push("Kitap sona eklendi: ID " + to_string(k.id) + " - " + k.ad);
+                } else {
+                    cout << "[HATA] Bu kitap ID zaten mevcut!\n";
+                }
+            } else {
+                string hata;
+                if (katalog.arayaEkleOncesine(hedefId, k, hata)) {
+                    cout << "[+] Kitap basariyla ID " << hedefId << " oncesine eklendi: " << k.ad << "\n";
+                    yigin.push("Kitap araya eklendi: ID " + to_string(k.id) + " (ID " + to_string(hedefId) + " oncesi)");
+                } else {
+                    cout << "[HATA] " << hata << "\n";
+                }
+            }
+        } else if (secim == 4) {
+            int id = tamSayiOku("Silinecek Kitap ID: ");
+            Kitap silinen;
+            if (katalog.idIleSil(id, silinen)) {
+                cout << "[-] Silinen kitap: " << silinen.ad << " (ID: " << silinen.id << ")\n";
+                yigin.push("Kitap silindi: ID " + to_string(silinen.id) + " - " + silinen.ad);
+            } else {
+                cout << "[HATA] Belirtilen ID bulunamadi!\n";
+            }
+        } else if (secim == 5) {
+            katalog.ileriListele();
+        } else if (secim == 6) {
+            katalog.geriListele();
+        } else if (secim == 7) {
+            int esik = tamSayiOku("Filtrelenecek minimum sayfa esigi: ");
+            katalog.analizYap(esik);
+        } else if (secim == 8) {
+            cout << "1. Duyurulari Tam Tur Listele\n2. Yeni Duyuru Ekle\n";
+            int alt = tamSayiOku("Secim: ");
+            if (alt == 1) {
+                panosu.tamTurListele();
+            } else if (alt == 2) {
+                string duyuru = metinOku("Duyuru metni (Turkce karakter kullanmayiniz): ");
+                panosu.duyuruEkle(duyuru);
+                cout << "[+] Duyuru dairesel listeye eklendi.\n";
+                yigin.push("Yeni duyuru eklendi: " + duyuru);
+            } else {
+                cout << "[HATA] Gecersiz secim!\n";
+            }
+        } else if (secim == 9) {
+            katalog.dosyayaYazVeOku("katalog_kayitlari.txt");
+            yigin.push("Kitap katalogu dosyaya yazildi ve okundu.");
+        } else if (secim != 0) {
+            cout << "[HATA] Gecersiz secim! Lutfen 0-9 arasi bir deger giriniz.\n";
+        }
+    } while (secim != 0);
+}
