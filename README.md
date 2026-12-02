@@ -1,5 +1,4 @@
 # BLP205-2026-GUZ-FINAL-PROJESI-GRUP-24
-# BLP205-2026-GUZ-FINAL-PROJESI-GRUP-24
 
 ## Kampus Kutuphane ve Ogrenci Hizmetleri Otomasyonu (C++11)
 
