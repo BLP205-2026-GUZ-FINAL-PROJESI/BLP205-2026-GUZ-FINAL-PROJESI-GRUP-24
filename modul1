@@ -1,5 +1,5 @@
 // ============================================================================
-// MODUL 1: BAGLI LISTELER VE DOSYA ISLEMLERI (1. OGRENCI)
+// MODUL 1: BAGLI LISTELER VE DOSYA ISLEMLERI (Bünyamin Ege Yavuz - 202507012115)
 // Sunum Notu: Kitap katalogu hem ileri (next) hem geri (prev) gezinebilmek icin
 // Cift Yonlu Dogrusal Bagli Liste olarak tasarlanmistir. Duyurular ise
 // baslangic dugumune donen Tek Yonlu Dairesel Bagli Liste yapisindadir.
@@ -129,6 +129,7 @@ public:
         }
         cout << "\n============================================================\n";
         cout << "KITAP KATALOGU - BASTAN SONA (NEXT) | Toplam: " << elemanSayisi << " Kitap\n";
+        cout << "Ogrenci: Bunyamin Ege Yavuz (202507012115)\n";
         cout << "============================================================\n";
         KitapDugumu* curr = head;
         int sira = 1;
@@ -150,6 +151,7 @@ public:
         }
         cout << "\n============================================================\n";
         cout << "KITAP KATALOGU - SONDAN BASA (PREV) | Toplam: " << elemanSayisi << " Kitap\n";
+        cout << "Ogrenci: Bunyamin Ege Yavuz (202507012115)\n";
         cout << "============================================================\n";
         KitapDugumu* curr = tail;
         int sira = 1;
@@ -182,7 +184,7 @@ public:
         }
 
         double ortalama = static_cast<double>(toplamSayfa) / elemanSayisi;
-        cout << "\n--- KATALOG ISTATISTIK ANALIZI ---\n";
+        cout << "\n--- KATALOG ISTATISTIK ANALIZI (Bunyamin Ege Yavuz - 202507012115) ---\n";
         cout << "Toplam Kitap Sayisi   : " << elemanSayisi << "\n";
         cout << "Toplam Sayfa Sayisi   : " << toplamSayfa << "\n";
         cout << "Ortalama Sayfa Sayisi : " << fixed << setprecision(2) << ortalama << "\n";
@@ -225,7 +227,7 @@ public:
             curr = curr->next;
         }
         outFile.close();
-        cout << "[OK] Katalog '" << dosyaAdi << "' dosyasina basariyla yazildi.\n";
+        cout << "[OK] Katalog '" << dosyaAdi << "' dosyasina basariyla yazildi. (Gelistirici: Bunyamin Ege Yavuz)\n";
 
         ifstream inFile(dosyaAdi);
         if (!inFile.is_open()) {
@@ -308,7 +310,7 @@ public:
             cout << "[BILGI] Duyuru panosu su an bos.\n";
             return;
         }
-        cout << "\n--- DAIRESEL DUYURU PANOSU (TAM TUR) ---\n";
+        cout << "\n--- DAIRESEL DUYURU PANOSU (TAM TUR) - Bunyamin Ege Yavuz (202507012115) ---\n";
         DuyuruDugumu* curr = head;
         int no = 1;
         do {
@@ -337,7 +339,7 @@ public:
 void modul1Menu(KitapKatalogu& katalog, DuyuruPanosu& panosu, IslemYigini& yigin) {
     int secim;
     do {
-        cout << "\n[MODUL 1: BAGLI LISTELER & DOSYA ISLEMLERI]\n";
+        cout << "\n[MODUL 1: BAGLI LISTELER & DOSYA ISLEMLERI - Bunyamin Ege Yavuz (202507012115)]\n";
         cout << "1. Kitap Basa Ekle (Cift Yonlu Bagli Liste)\n";
         cout << "2. Kitap Sona Ekle (Cift Yonlu Bagli Liste)\n";
         cout << "3. Kitap Araya Ekle (Hedef ID Oncesine)\n";
