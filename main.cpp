@@ -8,11 +8,11 @@
 
 using namespace std;
 
-// ============================================================================
+
 // YARDIMCI GIRDI KONTROL FONKSIYONLARI
-// Sunum Notu: Kullanicinin sayi yerine harf girmesi durumunda programin
+// Kullanicinin sayi yerine harf girmesi durumunda programin
 // sonsuz donguye girmesini veya cokmesini engelleyen guvenli okuma bloklari.
-// ============================================================================
+// =============================================
 int tamSayiOku(const string& mesaj) {
     int deger;
     while (true) {
@@ -52,8 +52,8 @@ void devamIcinBekle() {
 }
 
 // ============================================================================
-// MODUL 2: YIGIN (STACK) VE KUYRUK (QUEUE) VERI YAPILARI (2. OGRENCI)
-// Sunum Notu: Diziler gibi sabit boyutlu olmamasi icin dinamik bagli liste
+// MODUL 2: YIGIN (STACK) VE KUYRUK (QUEUE) VERI YAPILARI 
+// Diziler gibi sabit boyutlu olmamasi icin dinamik bagli liste
 // tabanli kurulmustur. Tum ekleme/cikarma islemleri O(1) zaman karmasikligindadir.
 // ============================================================================
 struct IslemDugumu {
@@ -197,12 +197,12 @@ public:
     }
 };
 
-// ============================================================================
-// MODUL 1: BAGLI LISTELER VE DOSYA ISLEMLERI (1. OGRENCI)
-// Sunum Notu: Kitap katalogu hem ileri (next) hem geri (prev) gezinebilmek icin
+
+// MODUL 1: BAGLI LISTELER VE DOSYA ISLEMLERI 
+// Kitap katalogu hem ileri (next) hem geri (prev) gezinebilmek icin
 // Cift Yonlu Dogrusal Bagli Liste olarak tasarlanmistir. Duyurular ise
 // baslangic dugumune donen Tek Yonlu Dairesel Bagli Liste yapisindadir.
-// ============================================================================
+// ================================================
 struct Kitap {
     int id;
     string ad;
@@ -530,12 +530,12 @@ public:
     }
 };
 
-// ============================================================================
-// MODUL 3: SIRALAMA VE ARAMA ALGORITMALARI (3. OGRENCI)
-// Sunum Notu: Bagli listede dogrudan indeks erisimi O(n) oldugu icin veriler
+
+// MODUL 3: SIRALAMA VE ARAMA ALGORITMALARI 
+// Bagli listede dogrudan indeks erisimi O(n) oldugu icin veriler
 // once diziye aktarilir. Bubble/Insertion Sort O(n^2), Quick Sort ortalama
 // O(n log n) ve Binary Search ise O(log n) zaman karmasikliginda calisir.
-// ============================================================================
+// =================================================================
 void kitaplariYazdir(const Kitap* dizi, int n) {
     for (int i = 0; i < n; i++) {
         cout << "[ID: " << dizi[i].id << "] "
@@ -628,11 +628,11 @@ int binarySearchID(const Kitap* dizi, int n, int arananId, int& adimSayisi) {
     return -1;
 }
 
-// ============================================================================
-// MODUL 4: GRAF VE KAMPUS ROTA ANALIZI (4. OGRENCI)
-// Sunum Notu: 6 kampus birimi dugum (vertex), yurume mesafeleri agirlikli
+
+// MODUL 4: GRAF VE KAMPUS ROTA ANALIZI 
+// 6 kampus birimi dugum (vertex), yurume mesafeleri agirlikli
 // kenar (edge) olarak 2B Komsuluk Matrisinde tutulur.
-// ============================================================================
+// ========================================
 class KampusGrafi {
 private:
     static const int BIRIM_SAYISI = 6;
@@ -802,9 +802,9 @@ public:
     }
 };
 
-// ============================================================================
+
 // ORNEK VERI YUKLEME VE ADIM ADIM DEMO FONKSIYONLARI
-// ============================================================================
+// =======================================
 void ornekVerileriYukle(KitapKatalogu& katalog, DuyuruPanosu& panosu,
                         OduncKuyrugu& kuyruk, IslemYigini& yigin) {
     katalog.sonaEkle({103, "Veri Yapilari ve Algoritmalar", "Ahmet Yilmaz", 420});
@@ -828,7 +828,7 @@ void ornekVerileriYukle(KitapKatalogu& katalog, DuyuruPanosu& panosu,
     cout << "[OK] Tum moduller icin ornek veriler basariyla bellege yuklendi!\n";
 }
 
-// Sunum Notu: Ciktilar ekrandan tasmadan incelenebilsin diye her modul arasinda duraklar.
+// Ciktilar ekrandan tasmadan incelenebilsin diye her modul arasinda duraklar.
 void hizliTamDemo(KitapKatalogu& katalog, DuyuruPanosu& panosu,
                   OduncKuyrugu& kuyruk, IslemYigini& yigin, KampusGrafi& graf) {
     cout << "\n============================================================\n";
@@ -881,9 +881,8 @@ void hizliTamDemo(KitapKatalogu& katalog, DuyuruPanosu& panosu,
     devamIcinBekle();
 }
 
-// ============================================================================
 // ALT MENULER
-// ============================================================================
+// ================================================================
 void modul1Menu(KitapKatalogu& katalog, DuyuruPanosu& panosu, IslemYigini& yigin) {
     int secim;
     do {
@@ -1128,9 +1127,8 @@ void modul4Menu(const KampusGrafi& graf) {
     } while (secim != 0);
 }
 
-// ============================================================================
 // ANA PROGRAM (MAIN)
-// Sunum Notu: Kullanici [0] ile cikis yaptiginda tum veri yapilarinin
+// Kullanici [0] ile cikis yaptiginda tum veri yapilarinin
 // destructor (~) ve temizle() metotlari cagrilarak bellek sizintisi onlenir.
 // ============================================================================
 int main() {
