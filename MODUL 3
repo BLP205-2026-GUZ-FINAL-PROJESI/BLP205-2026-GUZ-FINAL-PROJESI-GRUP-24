@@ -1,0 +1,271 @@
+// ============================================================================
+// MODUL 3: SIRALAMA VE ARAMA ALGORITMALARI (3. OGRENCI)
+// Sunum Notu: Bagli listede dogrudan indeks erisimi O(n) oldugu icin veriler
+// once diziye aktarilir. Bubble/Insertion Sort O(n^2), Quick Sort ortalama
+// O(n log n) ve Binary Search ise O(log n) zaman karmasikliginda calisir.
+// ============================================================================
+void kitaplariYazdir(const Kitap* dizi, int n) {
+    for (int i = 0; i < n; i++) {
+        cout << "[ID: " << dizi[i].id << "] "
+             << "Sayfa: " << dizi[i].sayfaSayisi
+             << " | Kitap: " << dizi[i].ad
+             << " (" << dizi[i].yazar << ")\n";
+    }
+}
+
+void bubbleSortSayfa(Kitap* dizi, int n, long long& karsilastirma, long long& takas) {
+    karsilastirma = 0;
+    takas = 0;
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            karsilastirma++;
+            if (dizi[j].sayfaSayisi > dizi[j + 1].sayfaSayisi) {
+                Kitap temp = dizi[j];
+                dizi[j] = dizi[j + 1];
+                dizi[j + 1] = temp;
+                takas++;
+            }
+        }
+    }
+}
+
+void insertionSortSayfa(Kitap* dizi, int n, long long& karsilastirma, long long& kaydirma) {
+    karsilastirma = 0;
+    kaydirma = 0;
+    for (int i = 1; i < n; i++) {
+        Kitap anahtar = dizi[i];
+        int j = i - 1;
+        while (j >= 0) {
+            karsilastirma++;
+            if (dizi[j].sayfaSayisi > anahtar.sayfaSayisi) {
+                dizi[j + 1] = dizi[j];
+                kaydirma++;
+                j--;
+            } else {
+                break;
+            }
+        }
+        dizi[j + 1] = anahtar;
+    }
+}
+
+int partitionID(Kitap* dizi, int low, int high, long long& karsilastirma, long long& takas) {
+    int pivot = dizi[high].id;
+    int i = low - 1;
+    for (int j = low; j < high; j++) {
+        karsilastirma++;
+        if (dizi[j].id < pivot) {
+            i++;
+            Kitap temp = dizi[i];
+            dizi[i] = dizi[j];
+            dizi[j] = temp;
+            takas++;
+        }
+    }
+    Kitap temp = dizi[i + 1];
+    dizi[i + 1] = dizi[high];
+    dizi[high] = temp;
+    takas++;
+    return i + 1;
+}
+
+void quickSortID(Kitap* dizi, int low, int high, long long& karsilastirma, long long& takas) {
+    if (low < high) {
+        int pi = partitionID(dizi, low, high, karsilastirma, takas);
+        quickSortID(dizi, low, pi - 1, karsilastirma, takas);
+        quickSortID(dizi, pi + 1, high, karsilastirma, takas);
+    }
+}
+
+int binarySearchID(const Kitap* dizi, int n, int arananId, int& adimSayisi) {
+    int sol = 0;
+    int sag = n - 1;
+    adimSayisi = 0;
+    while (sol <= sag) {
+        adimSayisi++;
+        int orta = sol + (sag - sol) / 2;
+        if (dizi[orta].id == arananId) {
+            return orta;
+        }
+        if (dizi[orta].id < arananId) {
+            sol = orta + 1;
+        } else {
+            sag = orta - 1;
+        }
+    }
+    return -1;
+}
+
+// ============================================================================
+// MODUL 4: GRAF VE KAMPUS ROTA ANALIZI (4. OGRENCI)
+// Sunum Notu: 6 kampus birimi dugum (vertex), yurume mesafeleri agirlikli
+// kenar (edge) olarak 2B Komsuluk Matrisinde tutulur.
+// ============================================================================
+class KampusGrafi {
+private:
+    static const int BIRIM_SAYISI = 6;
+    string birimler[BIRIM_SAYISI] = {
+        "Merkez Kutuphane",
+        "MYO Bilgisayar Lab",
+        "Muhendislik Binasi",
+        "Ogrenci Isleri",
+        "Yemekhane ve Sosyal Alan",
+        "Konferans Salonu"
+    };
+    int matris[BIRIM_SAYISI][BIRIM_SAYISI];
+
+public:
+    KampusGrafi() {
+        for (int i = 0; i < BIRIM_SAYISI; i++) {
+            for (int j = 0; j < BIRIM_SAYISI; j++) {
+                matris[i][j] = 0;
+            }
+        }
+        kenarEkle(0, 1, 120);
+        kenarEkle(0, 2, 200);
+        kenarEkle(0, 3, 150);
+        kenarEkle(1, 2, 100);
+        kenarEkle(1, 4, 180);
+        kenarEkle(2, 5, 140);
+        kenarEkle(3, 4, 90);
+        kenarEkle(4, 5, 160);
+    }
+
+    void kenarEkle(int u, int v, int mesafe) {
+        matris[u][v] = mesafe;
+        matris[v][u] = mesafe;
+    }
+
+    void birimleriListele() const {
+        cout << "\n--- KAMPUS BIRIMLERI ---\n";
+        for (int i = 0; i < BIRIM_SAYISI; i++) {
+            cout << "[" << i << "] " << birimler[i] << "\n";
+        }
+    }
+
+    void matrisYazdir() const {
+        cout << "\n--- KAMPUS KOMSULUK MATRISI (METRE) ---\n    ";
+        for (int i = 0; i < BIRIM_SAYISI; i++) {
+            cout << setw(6) << i;
+        }
+        cout << "\n";
+        for (int i = 0; i < BIRIM_SAYISI; i++) {
+            cout << "[" << i << "] ";
+            for (int j = 0; j < BIRIM_SAYISI; j++) {
+                cout << setw(6) << matris[i][j];
+            }
+            cout << "  (" << birimler[i] << ")\n";
+        }
+    }
+
+    void bfs(int baslangic) const {
+        if (baslangic < 0 || baslangic >= BIRIM_SAYISI) {
+            cout << "[HATA] Gecersiz birim numarasi!\n";
+            return;
+        }
+        bool ziyaret[BIRIM_SAYISI] = {false};
+        int kuyruk[BIRIM_SAYISI];
+        int front = 0, rear = 0;
+
+        ziyaret[baslangic] = true;
+        kuyruk[rear++] = baslangic;
+
+        cout << "\n--- BFS GEZINMESI (Baslangic: " << birimler[baslangic] << ") ---\n";
+        while (front < rear) {
+            int u = kuyruk[front++];
+            cout << "[" << u << "] " << birimler[u];
+            for (int v = 0; v < BIRIM_SAYISI; v++) {
+                if (matris[u][v] > 0 && !ziyaret[v]) {
+                    ziyaret[v] = true;
+                    kuyruk[rear++] = v;
+                }
+            }
+            if (front < rear) cout << " -> ";
+        }
+        cout << "\n";
+    }
+
+    void dfsYardimci(int u, bool ziyaret[], bool& ilk) const {
+        ziyaret[u] = true;
+        if (!ilk) cout << " -> ";
+        ilk = false;
+        cout << "[" << u << "] " << birimler[u];
+        for (int v = 0; v < BIRIM_SAYISI; v++) {
+            if (matris[u][v] > 0 && !ziyaret[v]) {
+                dfsYardimci(v, ziyaret, ilk);
+            }
+        }
+    }
+
+    void dfs(int baslangic) const {
+        if (baslangic < 0 || baslangic >= BIRIM_SAYISI) {
+            cout << "[HATA] Gecersiz birim numarasi!\n";
+            return;
+        }
+        bool ziyaret[BIRIM_SAYISI] = {false};
+        bool ilk = true;
+        cout << "\n--- DFS GEZINMESI (Baslangic: " << birimler[baslangic] << ") ---\n";
+        dfsYardimci(baslangic, ziyaret, ilk);
+        cout << "\n";
+    }
+
+    void dijkstra(int kaynak, int hedef) const {
+        if (kaynak < 0 || kaynak >= BIRIM_SAYISI || hedef < 0 || hedef >= BIRIM_SAYISI) {
+            cout << "[HATA] Gecersiz kaynak veya hedef birim numarasi!\n";
+            return;
+        }
+        int mesafe[BIRIM_SAYISI];
+        bool islendi[BIRIM_SAYISI];
+        int onceki[BIRIM_SAYISI];
+
+        for (int i = 0; i < BIRIM_SAYISI; i++) {
+            mesafe[i] = INT_MAX;
+            islendi[i] = false;
+            onceki[i] = -1;
+        }
+        mesafe[kaynak] = 0;
+
+        for (int count = 0; count < BIRIM_SAYISI - 1; count++) {
+            int minMesafe = INT_MAX;
+            int u = -1;
+            for (int v = 0; v < BIRIM_SAYISI; v++) {
+                if (!islendi[v] && mesafe[v] <= minMesafe) {
+                    minMesafe = mesafe[v];
+                    u = v;
+                }
+            }
+            if (u == -1) break;
+            islendi[u] = true;
+
+            for (int v = 0; v < BIRIM_SAYISI; v++) {
+                if (!islendi[v] && matris[u][v] > 0 && mesafe[u] != INT_MAX &&
+                    mesafe[u] + matris[u][v] < mesafe[v]) {
+                    mesafe[v] = mesafe[u] + matris[u][v];
+                    onceki[v] = u;
+                }
+            }
+        }
+
+        if (mesafe[hedef] == INT_MAX) {
+            cout << "[BILGI] Secilen iki birim arasinda ulasilabilir rota yok.\n";
+            return;
+        }
+
+        int rota[BIRIM_SAYISI];
+        int adim = 0;
+        for (int at = hedef; at != -1; at = onceki[at]) {
+            rota[adim++] = at;
+        }
+
+        cout << "\n--- DIJKSTRA EN KISA ROTA SONUCU ---\n";
+        cout << "Baslangic     : " << birimler[kaynak] << "\n";
+        cout << "Hedef         : " << birimler[hedef] << "\n";
+        cout << "En Kisa Mesafe: " << mesafe[hedef] << " metre\n";
+        cout << "Izlenen Rota  : ";
+        for (int i = adim - 1; i >= 0; i--) {
+            cout << birimler[rota[i]];
+            if (i > 0) cout << " -> ";
+        }
+        cout << "\n";
+    }
+};
